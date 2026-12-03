@@ -1,0 +1,127 @@
+
+======================================================================
+1. Confirm the drop is real and size it (day-of-week adjusted)
+======================================================================
+  Sessions/day :    28959 ->    29783 (+2.8%)
+  Orders/day   :     1425 ->     1338 (-6.1%)
+  Conversion   : 4.921% -> 4.494%
+  Note: windows are 2 full weeks each so the weekend dip cancels out; a naive
+  'today vs yesterday' comparison would have blamed the weekend.
+
+======================================================================
+2. Where in the funnel? (step conversion rates, pre vs post)
+======================================================================
+         sessions -> product_views    69.9% ->  70.0% ( +0.1%)
+    product_views -> add_to_cart      25.0% ->  25.0% ( +0.1%)
+      add_to_cart -> checkout_start   45.4% ->  44.8% ( -1.2%)
+   checkout_start -> orders           62.2% ->  57.4% ( -7.7%)  <-- BROKEN
+  => Traffic and upper funnel are fine: this is a payment/checkout-completion problem,
+     not a demand, acquisition or tracking problem.
+
+======================================================================
+3. Which segments contributed? Expected (pre-period rates) vs actual orders
+======================================================================
+  Expected orders (post window): 20,230   Actual: 18,737   Gap: 1,493 (7.4%)
+
+  By platform:
+          cvr_vs_expected  share_of_gap
+platform                               
+android            -20.2%       +102.4%
+ios                 +0.2%         -1.0%
+web                 +0.6%         -1.3% 
+
+  By country:
+         cvr_vs_expected  share_of_gap
+country                               
+BR                -25.2%        +57.1%
+DE                -19.9%        +52.5%
+UK                 -1.6%         +4.0%
+US                 +2.2%        -13.5% 
+
+  By channel:
+             cvr_vs_expected  share_of_gap
+channel                                   
+organic                -7.9%        +34.9%
+paid_search            -8.4%        +25.8%
+email                  -7.1%        +18.9%
+direct                 -6.7%        +12.7%
+paid_social            -5.0%         +7.6% 
+
+  By app_version:
+             cvr_vs_expected  share_of_gap
+app_version                               
+5.2                   -25.2%       +102.3%
+5.1                    -0.1%         +0.1%
+8.2                    +0.0%         -0.1%
+8.1                    +0.5%         -0.9%
+web                    +0.6%         -1.3% 
+
+  => android, BR/DE and app 5.2 each absorb ~all of the gap on their own, yet android users in
+     US/UK are fine, so no single dimension is the cause: an INTERACTION. Drill into combinations.
+
+======================================================================
+4. Drill into the interaction: platform x app_version x country
+======================================================================
+                              expected  actual     gap  vs_expected  share_of_gap
+platform app_version country                                                     
+android  5.2         DE      1,168.412     356 812.412       -0.695         0.544
+                     BR      1,017.853     286 731.853       -0.719         0.490
+web      web         UK        691.173     619  72.173       -0.104         0.048
+ios      8.2         BR      1,083.115    1012  71.115       -0.066         0.048
+         8.1         BR        468.655     443  25.655       -0.055         0.017
+android  5.1         BR        251.335     227  24.335       -0.097         0.016
+
+  Android 5.2 in BR+DE explains 103% of the order gap
+  (>100% because a few healthy segments slightly beat their baseline, which nets out.)
+
+======================================================================
+5. Causal check: same market + same OS, new vs old app version, same days
+======================================================================
+app_version   5.1   5.2  5.2 vs 5.1
+mkt                                
+BR/DE       0.039 0.012      -0.700
+US/UK       0.050 0.049      -0.006
+
+  Difference-in-differences (ratio of ratios): -69.8%
+  5.2 is harmless in US/UK and broken in BR/DE; old 5.1 users in BR/DE are fine.
+  => the version AND the market are both necessary: a payment-method regression.
+
+======================================================================
+6. Dose-response: loss should scale with 5.2 rollout share
+======================================================================
+     share_5.2     cvr
+day                   
+66      0.0000  0.0377
+67      0.0000  0.0377
+68      0.0000  0.0409
+69      0.0000  0.0432
+70      0.0949  0.0376
+71      0.2529  0.0339
+72      0.3848  0.0330
+73      0.5613  0.0278
+74      0.7049  0.0202
+75      0.7968  0.0158
+76      0.7978  0.0182
+77      0.8093  0.0162
+  corr(share of 5.2, conversion) = -0.98
+
+======================================================================
+7. Red herring check: channel mix-shift (paid social +35%)
+======================================================================
+  Total conversion change : -0.4274% pts
+    from channel MIX shift: -0.0693% pts   (16%)
+    from within-channel RATE: -0.3581% pts   (84%)
+  => Paid social shifted the mix a bit (a real but minor drag); the rate drop dominates.
+
+======================================================================
+8. Business impact & recommendation
+======================================================================
+  Estimated orders lost per day at current rollout: ~107 (7.4% of expected)
+
+  ROOT CAUSE: Android v5.2 introduced a payment-completion regression for local payment
+  methods in BR/DE (checkout_start -> order). Timing, funnel step, segment interaction,
+  version-vs-version DiD and dose-response with rollout share all agree.
+  ACTIONS: halt the staged rollout of 5.2 (kill-switch), hotfix, add alerting on step-level
+  conversion by (platform, version, country), write a post-mortem.
+  RULED OUT: seasonality (weekday-aligned windows), traffic/acquisition (sessions up ~3%, driven by paid social),
+  tracking breakage (upper funnel normal), UK organic decay and paid-social mix shift (minor).

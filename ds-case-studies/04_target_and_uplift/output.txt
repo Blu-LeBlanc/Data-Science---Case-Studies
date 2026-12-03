@@ -1,0 +1,74 @@
+
+========================================================================
+1. Sanity checks and average effect (the campaign was randomized)
+========================================================================
+  balance recency_days   p=0.910
+  balance frequency_12m  p=0.386
+  balance promo_share    p=0.877
+  Purchase rate: control 12.89%  treated 18.05%  (ATE +5.15%)
+  Profit/customer: control $3.34  treated $3.14  (incremental -0.21)
+  => Sending to EVERYONE: NOT profitable, but the average hides who is driving it. Look at heterogeneity.
+
+========================================================================
+2. Models: response (naive) vs uplift (T-learner, X-learner)
+========================================================================
+
+========================================================================
+3. Evaluation on the held-out randomized test set
+========================================================================
+  Uplift by score decile (treated minus control purchase rate; should DECREASE for a good model):
+                   d1     d2     d3     d4     d5     d6     d7     d8     d9    d10
+response model +0.020 +0.089 +0.088 +0.074 +0.056 +0.059 +0.068 +0.055 +0.033 +0.005
+T-learner      +0.129 +0.125 +0.091 +0.065 +0.048 +0.037 +0.028 +0.024 +0.009 +0.002
+X-learner      +0.140 +0.126 +0.091 +0.061 +0.044 +0.039 +0.026 +0.013 +0.015 -0.003
+
+  Qini-style area vs random (higher = better ranking of true effects):
+    random              33.0
+    response model     296.2
+    T-learner          975.1
+    X-learner         1022.0
+
+========================================================================
+4. Profit-aware targeting: budget = 40,000 of 80,000 test customers
+========================================================================
+  Model says only 34,183 customers have positive expected incremental profit;
+  cumulative-profit-maximising k = 34,183 (budget cap 40,000).
+
+  policy                              sent   incr. profit (RCT est.)   $ / coupon sent
+  Send to nobody                         0                         0              0.00
+  Send to everyone                  80,000                   -10,754             -0.13
+  Random 50%                        40,000                    -4,388             -0.11
+  Top 50% by response model         40,000                   -17,428             -0.44
+  Top 50% by T-learner uplift       40,000                    20,175              0.50
+  Top 50% by X-learner uplift       40,000                    24,359              0.61
+  Profit-aware (k=34,183)           34,183                    32,225              0.94
+
+  T-learner minus response-model policy: 95% bootstrap CI for extra profit = [$30,168, $44,868]
+
+========================================================================
+5. Profile: who gets targeted by the uplift model vs the response model?
+========================================================================
+                  recency_days  frequency_12m  promo_share  promos_received_90d  email_open_rate
+grp                                                                                             
+top-response 10%         27.39          10.58         0.39                 2.98             0.46
+top-uplift 10%           82.63           3.90         0.54                 3.05             0.42
+  => Response model chases recent, frequent buyers (sure things). Uplift model finds lapsing,
+     price-sensitive customers the coupon actually changes.
+
+========================================================================
+6. Grading against the simulation's hidden ground truth (not available in real life)
+========================================================================
+  Spearman(score, true uplift): response model  +0.19
+  Spearman(score, true uplift): T-learner       +0.82
+  Spearman(score, true uplift): X-learner       +0.91
+  Oracle policy incremental profit (RCT est.): $34,812
+
+========================================================================
+7. Recommendation
+========================================================================
+  - Target by predicted INCREMENTAL profit, not by propensity to buy. Cap at the profitable k even if
+    budget remains; unspent coupons are not a cost.
+  - Model is trained on a randomized campaign, so the estimates are causal; keep a random holdout (~5-10%)
+    in every future send to monitor uplift drift and re-train.
+  - Caveats: 30-day window only (pull-forward/long-term value unknown), coupon level held fixed, need
+    a calibration check before using absolute $ estimates for budgeting.

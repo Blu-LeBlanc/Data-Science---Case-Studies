@@ -1,0 +1,5 @@
+project,name,family,eng_weeks,exposure_column,value_per_unit
+A,Search spell-correction,search_fix,24,zero_result_searches_90d,order_margin
+B,Free-shipping progress bar,checkout_nudge,10,shipping_step_abandons_90d,order_margin
+C,Proactive tracking notifications,notifications,36,wismo_tickets_90d,ticket_cost
+D,Wishlist / save-for-later,save_for_later,60,ACTIVE_USERS,order_margin

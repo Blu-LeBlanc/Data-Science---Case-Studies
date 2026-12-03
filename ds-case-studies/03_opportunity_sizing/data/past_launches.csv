@@ -1,0 +1,17 @@
+feature,family,unit,launched,adoption_rate,holdout_effect,naive_effect,effect_decay_after_30d
+search_fix_v1,search_fix,incremental orders per zero-result search,2023-01,0.609,0.0496,0.076,0.69
+search_fix_v2,search_fix,incremental orders per zero-result search,2023-04,0.572,0.0324,0.0511,0.79
+search_fix_v3,search_fix,incremental orders per zero-result search,2024-01,0.433,0.0437,0.0771,0.65
+search_fix_v4,search_fix,incremental orders per zero-result search,2024-04,0.635,0.041,0.0645,0.68
+checkout_nudge_v1,checkout_nudge,incremental orders per shipping-step abandon,2023-01,0.889,0.0208,0.0427,0.86
+checkout_nudge_v2,checkout_nudge,incremental orders per shipping-step abandon,2023-04,0.77,0.055,0.1141,0.71
+checkout_nudge_v3,checkout_nudge,incremental orders per shipping-step abandon,2024-01,0.888,0.0516,0.114,0.7
+checkout_nudge_v4,checkout_nudge,incremental orders per shipping-step abandon,2024-04,0.651,0.0666,0.1388,0.83
+notifications_v1,notifications,tickets avoided per WISMO ticket,2023-01,0.596,0.3509,0.3948,0.66
+notifications_v2,notifications,tickets avoided per WISMO ticket,2023-04,0.713,0.1846,0.2412,0.89
+notifications_v3,notifications,tickets avoided per WISMO ticket,2024-01,0.704,0.3352,0.4487,0.9
+notifications_v4,notifications,tickets avoided per WISMO ticket,2024-04,0.623,0.373,0.4271,0.82
+save_for_later_v1,save_for_later,incremental orders per active user-year,2023-01,0.258,0.0129,0.1446,0.91
+save_for_later_v2,save_for_later,incremental orders per active user-year,2023-04,0.078,0.0129,0.1557,0.67
+save_for_later_v3,save_for_later,incremental orders per active user-year,2024-01,0.077,0.0233,0.2601,0.88
+save_for_later_v4,save_for_later,incremental orders per active user-year,2024-04,0.092,0.0182,0.2468,0.95
